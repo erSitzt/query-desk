@@ -1,0 +1,50 @@
+[package]
+name = "query-desk"
+version = "0.1.0"
+edition = "2021"
+
+[[bin]]
+name = "query-desk"
+path = "src/main.rs"
+
+[dependencies]
+eframe = { version = "0.38", default-features = false, features = ["default_fonts", "glow", "persistence", "clipboard", "links"] }
+egui = { version = "0.38", features = ["monochrome_emoji_fonts"] }
+egui_extras = "0.38"
+tiberius = { version = "0.13", default-features = false, features = ["tds80", "vendored-openssl", "chrono", "sql-browser-tokio", "sspi-rs"] }
+tokio = { version = "1", features = ["rt", "net", "time", "macros"] }
+tokio-util = { version = "0.7", features = ["compat"] }
+socket2 = { version = "0.6", features = ["all"] }
+futures-util = "0.3"
+chrono = "0.4"
+image = { version = "0.25", default-features = false, features = ["png"] }
+rfd = "0.18"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+roxmltree = "0.21.3"
+
+# Windows: password and single sign-on logins go through the system (SSPI).
+[target.'cfg(windows)'.dependencies]
+tiberius = { version = "0.13", default-features = false, features = ["winauth"] }
+keyring = { version = "3", features = ["windows-native"] }
+
+# Linux: open windows under both X11 and Wayland.
+[target.'cfg(target_os = "linux")'.dependencies]
+eframe = { version = "0.38", default-features = false, features = ["x11", "wayland"] }
+keyring = { version = "3", features = ["sync-secret-service", "crypto-rust"] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+winit = "0.30"
+security-framework = "3"
+
+[features]
+default = ["kerberos"]
+# Single sign-on with the Kerberos ticket on Mac/Linux (needs the system GSSAPI library).
+# On Windows single sign-on always works through the system.
+kerberos = ["tiberius/integrated-auth-gssapi"]
+
+[profile.release]
+opt-level = 3
+
+[dev-dependencies]
+openssl = { version = "0.10", features = ["vendored"] }

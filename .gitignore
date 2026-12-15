@@ -1,0 +1,5 @@
+/target
+/shots
+# Local build setting for this Mac only (Command Line Tools path).
+/.cargo
+.DS_Store

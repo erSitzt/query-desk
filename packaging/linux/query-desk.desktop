@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Query Desk
+Comment=Desktop client for Microsoft SQL Server
+Exec=query-desk
+Terminal=false
+Categories=Development;Database;
