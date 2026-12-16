@@ -81,6 +81,15 @@ jobs:
           APPLE_API_ISSUER_ID: ${{ (startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch') && secrets.APPLE_API_ISSUER_ID || '' }}
         run: packaging/macos/sign-and-zip.sh "Query Desk.app" "QueryDesk-${{ matrix.name }}.zip"
 
+      # Installer package for MDM, checked by installing it on the runner.
+      - name: Installer package (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          packaging/macos/make-pkg.sh "Query Desk.app" "QueryDesk-${{ matrix.name }}.pkg"
+          sudo installer -pkg "QueryDesk-${{ matrix.name }}.pkg" -target /
+          codesign --verify --strict --verbose=2 "/Applications/Query Desk.app"
+          pkgutil --pkg-info app.querydesk.QueryDesk
+
       # ---------- Windows ----------
       - name: Build (Windows)
         if: runner.os == 'Windows'
@@ -106,6 +115,7 @@ jobs:
           name: QueryDesk-${{ matrix.name }}
           path: |
             QueryDesk-*.zip
+            QueryDesk-*.pkg
             QueryDesk-*.tar.gz
 
   release:

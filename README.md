@@ -22,9 +22,25 @@ Get the latest build from the **Releases** page:
 
 | System | File | How to start |
 |---|---|---|
-| macOS (Apple silicon and Intel) | `QueryDesk-macos-universal.zip` | Unzip and move *Query Desk* to Applications. If macOS blocks it, that build isn't notarized (v0.1.0 isn't): open **System Settings › Privacy & Security** and choose **Open Anyway**, which needs an administrator. |
+| macOS (Apple silicon and Intel) | `QueryDesk-macos-universal.zip` | Unzip and move *Query Desk* to Applications. If macOS blocks it, that build isn't notarized: open **System Settings › Privacy & Security** and choose **Open Anyway**, which needs an administrator. |
+| macOS, deployed with an MDM | `QueryDesk-macos-universal.pkg` | See [Deploying on Macs with an MDM](#deploying-on-macs-with-an-mdm). |
 | Windows 10/11 (64-bit) | `QueryDesk-windows-x64.zip` | Unzip and run *Query Desk.exe*. If SmartScreen warns you, choose **More info › Run anyway**. |
 | Linux (64-bit) | `QueryDesk-linux-x64.tar.gz` | Unpack and run `./query-desk`. It needs `libgssapi_krb5` (package `libkrb5-3` or `krb5-libs`). |
+
+### Deploying on Macs with an MDM
+
+`QueryDesk-macos-universal.pkg` installs *Query Desk* into `/Applications`, for Intune as a **macOS app (PKG)** or
+any other MDM. The package isn't signed: an MDM installs it, a double-click in Finder is blocked. An app installed
+this way starts without the *Open Anyway* step, even when it isn't notarized.
+
+Without an MDM, a download in Terminal also avoids that step, because only browsers and other apps mark downloads
+for that check:
+
+```sh
+mkdir -p ~/Applications && cd ~/Applications
+curl -fLO https://github.com/erSitzt/query-desk/releases/latest/download/QueryDesk-macos-universal.zip
+ditto -x -k QueryDesk-macos-universal.zip . && rm QueryDesk-macos-universal.zip
+```
 
 ## Building from source
 
