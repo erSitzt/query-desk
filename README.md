@@ -22,7 +22,7 @@ Get the latest build from the **Releases** page:
 
 | System | File | How to start |
 |---|---|---|
-| macOS (Apple silicon and Intel) | `QueryDesk-macos-universal.zip` | Unzip and move *Query Desk* to Applications. The app isn't notarized, so the first time, right-click it and choose **Open**. |
+| macOS (Apple silicon and Intel) | `QueryDesk-macos-universal.zip` | Unzip and move *Query Desk* to Applications. If macOS blocks it, that build isn't notarized (v0.1.0 isn't): open **System Settings › Privacy & Security** and choose **Open Anyway**, which needs an administrator. |
 | Windows 10/11 (64-bit) | `QueryDesk-windows-x64.zip` | Unzip and run *Query Desk.exe*. If SmartScreen warns you, choose **More info › Run anyway**. |
 | Linux (64-bit) | `QueryDesk-linux-x64.tar.gz` | Unpack and run `./query-desk`. It needs `libgssapi_krb5` (package `libkrb5-3` or `krb5-libs`). |
 
@@ -52,3 +52,23 @@ Push a version tag and GitHub Actions builds all three downloads and publishes t
 git tag v0.1.0
 git push origin v0.1.0
 ```
+
+### Signing the Mac app
+
+The Mac app is signed and notarized when the repository has these Actions secrets. Without them the release still builds, but macOS blocks the downloaded app until an administrator approves it.
+
+| Secret | Value |
+|---|---|
+| `MACOS_CERTIFICATE_P12` | *Developer ID Application* certificate with its private key, exported from Keychain Access as `.p12`, base64-encoded |
+| `MACOS_CERTIFICATE_PASSWORD` | Password of the `.p12` |
+| `APPLE_API_KEY_P8` | App Store Connect team API key (`.p8`), base64-encoded |
+| `APPLE_API_KEY_ID` | ID of that key |
+| `APPLE_API_ISSUER_ID` | Issuer ID shown above the list of keys |
+
+Both need a membership in the Apple Developer Program. To set a file as a secret:
+
+```sh
+base64 -i DeveloperID.p12 | gh secret set MACOS_CERTIFICATE_P12
+```
+
+To test signing without a release, start the **build** workflow by hand from the Actions tab.
