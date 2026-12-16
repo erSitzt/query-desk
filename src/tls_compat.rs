@@ -31,6 +31,25 @@ pub fn install() {
     }
     // SAFETY: called at start-up before any other thread exists.
     unsafe { std::env::set_var("OPENSSL_CONF", &path) };
+    #[cfg(windows)]
+    windows_crt_env(&path);
+}
+
+/// On Windows the C runtime keeps its own copy of the environment, and OpenSSL reads
+/// that copy, so the variable set above is invisible to it. Tell OpenSSL to read the
+/// real process environment instead, and also put the value into the C runtime's copy.
+#[cfg(windows)]
+fn windows_crt_env(path: &std::path::Path) {
+    use std::ffi::CString;
+    extern "C" {
+        fn _putenv_s(name: *const std::ffi::c_char, value: *const std::ffi::c_char) -> i32;
+    }
+    // SAFETY: start-up, single thread.
+    unsafe { std::env::set_var("OPENSSL_WIN32_UTF8", "1") };
+    if let (Ok(n), Some(Ok(v))) = (CString::new("OPENSSL_CONF"), path.to_str().map(CString::new)) {
+        // SAFETY: both are valid NUL-terminated strings that outlive the call.
+        unsafe { _putenv_s(n.as_ptr(), v.as_ptr()) };
+    }
 }
 
 #[cfg(test)]
