@@ -972,3 +972,20 @@ pub(crate) mod live_tests {
         eprintln!("select top on {} tables read {rows_total} rows without errors", tables_seen.len());
     }
 }
+
+#[cfg(test)]
+mod collation_tests {
+    /// Servers using SQL_Latin1_General_CP850_* (sort ID 42) or CP437 collations:
+    /// varchar text must decode instead of failing with "unsupported encoding".
+    #[test]
+    fn dos_code_page_text_decodes() {
+        let cp850 = tiberius::Collation::new(0x0409, 42);
+        // "Größe Ä Ü ø" in code page 850
+        assert_eq!(cp850.decode(&[0x47, 0x72, 0x94, 0xE1, 0x65, 0x20, 0x8E, 0x20, 0x9A, 0x20, 0x9B]).unwrap(), "Größe Ä Ü ø");
+        let cp437 = tiberius::Collation::new(0x0409, 30);
+        assert_eq!(cp437.decode(&[0x84, 0xC9, 0xCD, 0xBB]).unwrap(), "ä╔═╗");
+        // Ordinary Windows-1252 collations still work.
+        let latin1 = tiberius::Collation::new(0x0409, 52);
+        assert_eq!(latin1.decode(&[0xE4, 0x80]).unwrap(), "ä€");
+    }
+}

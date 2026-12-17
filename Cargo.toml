@@ -48,3 +48,7 @@ opt-level = 3
 
 [dev-dependencies]
 openssl = { version = "0.10", features = ["vendored"] }
+
+[patch.crates-io]
+# Patched SQL Server driver: reads text in DOS code page 437/850 collations (see vendor/tiberius/QUERY-DESK-PATCH.md).
+tiberius = { path = "vendor/tiberius" }
